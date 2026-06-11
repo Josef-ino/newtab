@@ -388,12 +388,14 @@
             color: var(--text-color);
             border: 1px solid var(--border-color);
         }
+
         #cancelBtn:hover, #folderCancelBtn:hover { background: rgba(255,255,255,0.1); }
 
         #saveBtn, #folderSaveBtn {
             background: #83c6b2;
             color: #1a2522;
         }
+
         #saveBtn:hover, #folderSaveBtn:hover { background: #95d4c2; }
 
         .icon-svg {
@@ -505,6 +507,7 @@
             justify-content: center;
             box-shadow: var(--shadow);
             overflow: hidden;
+            cursor: pointer;
         }
 
         .folder-item-icon {
@@ -544,6 +547,21 @@
             text-align: center;
             padding: 20px 0 8px;
             font-size: 14px;
+        }
+
+        /* Drag & drop */
+        .shortcut[draggable="true"] {
+            user-select: none;
+        }
+
+        .shortcut.dragging {
+            opacity: 0.45;
+            transform: scale(0.98);
+        }
+
+        .shortcut.drop-target {
+            background-color: rgba(131, 198, 178, 0.22) !important;
+            outline: 1px dashed rgba(149, 212, 194, 0.85);
         }
 
         @media (max-width: 650px) {
@@ -610,7 +628,6 @@
         </div>
     </div>
 
-    <!-- Modal: nový shortcut -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <h3>Nový zástupce</h3>
@@ -623,7 +640,6 @@
         </div>
     </div>
 
-    <!-- Modal: nová složka -->
     <div class="modal-overlay" id="folderCreateOverlay">
         <div class="modal">
             <h3>Nová složka</h3>
@@ -635,7 +651,6 @@
         </div>
     </div>
 
-    <!-- Modal: obsah složky -->
     <div class="modal-overlay" id="folderOverlay">
         <div class="folder-modal">
             <div class="folder-header">
@@ -657,7 +672,6 @@
     <script>
         let shortcuts = JSON.parse(localStorage.getItem('myShortcuts')) || [];
 
-        // migrace starších dat
         shortcuts = shortcuts.map(item => {
             if (!item.type) return { type: 'shortcut', name: item.name, url: item.url };
             if (item.type === 'folder' && !Array.isArray(item.items)) item.items = [];
@@ -666,6 +680,7 @@
         localStorage.setItem('myShortcuts', JSON.stringify(shortcuts));
 
         let currentFolderIndex = null;
+        let draggedShortcutIndex = null;
 
         function saveShortcuts() {
             localStorage.setItem('myShortcuts', JSON.stringify(shortcuts));
@@ -693,7 +708,6 @@
             return finalUrl;
         }
 
-        // --- Vyhledávač ---
         const searchInput = document.getElementById('searchInput');
         const engineBtn = document.getElementById('engineBtn');
         const engineMenu = document.getElementById('engineMenu');
@@ -799,25 +813,21 @@
             }
         });
 
-        // --- Shortcuts + folders ---
         const shortcutsContainer = document.getElementById('shortcutsContainer');
         const addShortcutBtn = document.getElementById('addShortcutBtn');
         const addFolderBtn = document.getElementById('addFolderBtn');
 
-        // modal shortcut
         const modalOverlay = document.getElementById('modalOverlay');
         const cancelBtn = document.getElementById('cancelBtn');
         const saveBtn = document.getElementById('saveBtn');
         const nameInput = document.getElementById('shortcutName');
         const urlInput = document.getElementById('shortcutUrl');
 
-        // modal create folder
         const folderCreateOverlay = document.getElementById('folderCreateOverlay');
         const folderNameInput = document.getElementById('folderNameInput');
         const folderCancelBtn = document.getElementById('folderCancelBtn');
         const folderSaveBtn = document.getElementById('folderSaveBtn');
 
-        // modal folder content
         const folderOverlay = document.getElementById('folderOverlay');
         const folderTitle = document.getElementById('folderTitle');
         const folderCloseBtn = document.getElementById('folderCloseBtn');
@@ -833,6 +843,22 @@
             shortcuts.forEach((item, index) => {
                 const div = document.createElement('div');
                 div.className = 'shortcut added-shortcut';
+
+                if (item.type === 'shortcut') {
+                    div.setAttribute('draggable', 'true');
+
+                    div.addEventListener('dragstart', (e) => {
+                        draggedShortcutIndex = index;
+                        div.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(index));
+                    });
+
+                    div.addEventListener('dragend', () => {
+                        div.classList.remove('dragging');
+                        document.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+                    });
+                }
 
                 if (item.type === 'shortcut') {
                     const domain = getDomainFromUrl(item.url);
@@ -868,6 +894,44 @@
                         <button class="delete-btn" data-action="delete-folder" title="Smazat složku">✕</button>
                     `;
 
+                    div.addEventListener('dragover', (e) => {
+                        if (draggedShortcutIndex === null) return;
+                        e.preventDefault();
+                        div.classList.add('drop-target');
+                        e.dataTransfer.dropEffect = 'move';
+                    });
+
+                    div.addEventListener('dragleave', () => {
+                        div.classList.remove('drop-target');
+                    });
+
+                    div.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        div.classList.remove('drop-target');
+
+                        const sourceIndex = draggedShortcutIndex;
+                        const targetFolderIndex = index;
+
+                        if (sourceIndex === null) return;
+                        if (sourceIndex === targetFolderIndex) return;
+                        if (!shortcuts[sourceIndex] || shortcuts[sourceIndex].type !== 'shortcut') return;
+                        if (!shortcuts[targetFolderIndex] || shortcuts[targetFolderIndex].type !== 'folder') return;
+
+                        const movedItem = shortcuts[sourceIndex];
+                        shortcuts[targetFolderIndex].items.push(movedItem);
+
+                        shortcuts.splice(sourceIndex, 1);
+
+                        saveShortcuts();
+                        renderShortcuts();
+
+                        if (currentFolderIndex === targetFolderIndex) {
+                            renderFolderItems();
+                        }
+
+                        draggedShortcutIndex = null;
+                    });
+
                     div.querySelector('[data-action="open-folder"]').addEventListener('click', () => {
                         openFolder(index);
                     });
@@ -883,7 +947,6 @@
             });
         }
 
-        // --- add shortcut modal ---
         addShortcutBtn.addEventListener('click', () => {
             modalOverlay.classList.add('active');
             nameInput.value = '';
@@ -901,14 +964,12 @@
 
             if (!name || !urlRaw) return;
 
-            const url = normalizeUrl(urlRaw);
-            shortcuts.push({ type: 'shortcut', name, url });
+            shortcuts.push({ type: 'shortcut', name, url: normalizeUrl(urlRaw) });
             saveShortcuts();
             renderShortcuts();
             modalOverlay.classList.remove('active');
         });
 
-        // --- add folder modal ---
         addFolderBtn.addEventListener('click', () => {
             folderCreateOverlay.classList.add('active');
             folderNameInput.value = '';
@@ -923,17 +984,12 @@
             const name = folderNameInput.value.trim();
             if (!name) return;
 
-            shortcuts.push({
-                type: 'folder',
-                name,
-                items: []
-            });
+            shortcuts.push({ type: 'folder', name, items: [] });
             saveShortcuts();
             renderShortcuts();
             folderCreateOverlay.classList.remove('active');
         });
 
-        // --- folder content modal ---
         function openFolder(folderIndex) {
             currentFolderIndex = folderIndex;
             const folder = shortcuts[folderIndex];
@@ -1016,7 +1072,6 @@
             currentFolderIndex = null;
         });
 
-        // zavírání modalů klikem mimo
         [modalOverlay, folderCreateOverlay, folderOverlay].forEach(overlay => {
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) overlay.classList.remove('active');
