@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PNewTab</title>
     <style>
         :root {
@@ -10,14 +10,49 @@
             --search-bg: #3c4f4a;
             --search-hover: #455a54;
             --text-color: #ffffff;
+            --muted-text: rgba(255, 255, 255, 0.68);
             --border-color: rgba(255, 255, 255, 0.2);
             --modal-bg: #32443f;
             --shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --accent: #83c6b2;
+            --accent-hover: #95d4c2;
+            --danger: #e74c3c;
+            --panel-soft: rgba(255,255,255,0.04);
         }
+
+        body[data-theme="amoled"] {
+            --bg-color: #000000;
+            --search-bg: #111111;
+            --search-hover: #1b1b1b;
+            --text-color: #ffffff;
+            --muted-text: rgba(255, 255, 255, 0.72);
+            --border-color: rgba(255, 255, 255, 0.14);
+            --modal-bg: #0f0f0f;
+            --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            --accent: #87d4bc;
+            --accent-hover: #9de0cb;
+            --panel-soft: rgba(255,255,255,0.035);
+        }
+
+        body[data-theme="light"] {
+            --bg-color: #eef3f1;
+            --search-bg: #ffffff;
+            --search-hover: #f4f8f6;
+            --text-color: #1f2b27;
+            --muted-text: rgba(31, 43, 39, 0.7);
+            --border-color: rgba(31, 43, 39, 0.16);
+            --modal-bg: #ffffff;
+            --shadow: 0 4px 14px rgba(17, 24, 39, 0.12);
+            --accent: #5fb89b;
+            --accent-hover: #73c7ab;
+            --panel-soft: rgba(0,0,0,0.03);
+        }
+
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            padding: 0;
+            padding: 0 0 30px;
             background-color: var(--bg-color);
             color: var(--text-color);
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -25,9 +60,34 @@
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
-            box-sizing: border-box;
-            padding-top: 12vh;
-            padding-bottom: 30px;
+            padding-top: 8.5vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 980px;
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 15px;
+            margin-bottom: 6px;
+        }
+
+        .settings-btn {
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--search-bg);
+            color: var(--text-color);
+            padding: 0 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .settings-btn:hover {
+            background: var(--search-hover);
         }
 
         .logo-box {
@@ -38,7 +98,7 @@
             font-size: 36px;
             font-weight: bold;
             letter-spacing: 1px;
-            margin-bottom: 55px;
+            margin-bottom: 14px;
             display: inline-block;
             box-shadow: var(--shadow);
             backdrop-filter: blur(5px);
@@ -53,6 +113,26 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
         }
 
+        .datetime-wrap {
+            margin-bottom: 24px;
+            text-align: center;
+            user-select: none;
+        }
+
+        .clock-time {
+            font-size: 38px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .clock-date {
+            margin-top: 5px;
+            font-size: 15px;
+            color: var(--muted-text);
+            font-weight: 500;
+        }
+
         .search-container {
             display: flex;
             align-items: flex-start;
@@ -61,7 +141,6 @@
             max-width: 700px;
             position: relative;
             padding: 0 15px;
-            box-sizing: border-box;
         }
 
         .engine-btn {
@@ -82,9 +161,7 @@
             flex-shrink: 0;
         }
 
-        .engine-btn:hover {
-            background-color: var(--search-hover);
-        }
+        .engine-btn:hover { background-color: var(--search-hover); }
 
         .chevron-icon {
             width: 14px;
@@ -94,9 +171,7 @@
             transition: transform 0.2s;
         }
 
-        .engine-btn.open .chevron-icon {
-            transform: rotate(180deg);
-        }
+        .engine-btn.open .chevron-icon { transform: rotate(180deg); }
 
         .engine-menu {
             position: absolute;
@@ -113,9 +188,7 @@
             min-width: 170px;
         }
 
-        .engine-menu.active {
-            display: flex;
-        }
+        .engine-menu.active { display: flex; }
 
         .engine-menu div {
             padding: 12px 20px;
@@ -127,14 +200,8 @@
             border-bottom: 1px solid rgba(255,255,255,0.05);
             transition: background 0.2s;
         }
-
-        .engine-menu div:last-child {
-            border-bottom: none;
-        }
-
-        .engine-menu div:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
+        .engine-menu div:last-child { border-bottom: none; }
+        .engine-menu div:hover { background-color: rgba(255, 255, 255, 0.1); }
 
         .input-wrapper {
             position: relative;
@@ -155,7 +222,6 @@
             outline: none;
             box-shadow: var(--shadow);
             transition: background-color 0.2s, border-color 0.2s;
-            box-sizing: border-box;
             position: relative;
             z-index: 10;
         }
@@ -165,9 +231,7 @@
             border-color: rgba(255, 255, 255, 0.4);
         }
 
-        .search-input::placeholder {
-            color: rgba(255, 255, 255, 0.6);
-        }
+        .search-input::placeholder { color: var(--muted-text); }
 
         .search-input.has-suggestions {
             border-radius: 24px 24px 0 0;
@@ -180,16 +244,17 @@
             top: 50px;
             left: 0;
             width: 100%;
-            background-color: #344843;
+            background-color: var(--modal-bg);
             border: 1px solid rgba(255, 255, 255, 0.4);
             border-top: none;
             border-radius: 0 0 24px 24px;
-            box-sizing: border-box;
             box-shadow: 0 10px 20px rgba(0,0,0,0.3);
             display: none;
             flex-direction: column;
             z-index: 9;
             padding: 10px 0 15px 0;
+            max-height: 280px;
+            overflow-y: auto;
         }
 
         .suggestion-item {
@@ -200,8 +265,9 @@
             gap: 12px;
         }
 
-        .suggestion-item:hover {
-            background-color: rgba(255, 255, 255, 0.08);
+        .suggestion-item:hover,
+        .suggestion-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
         }
 
         .suggestion-icon {
@@ -212,29 +278,39 @@
             border-radius: 4px;
         }
 
-        .suggestion-name {
-            font-weight: 500;
-            color: var(--text-color);
-        }
-
+        .suggestion-name { font-weight: 500; color: var(--text-color); }
         .suggestion-url {
-            color: rgba(255, 255, 255, 0.5);
+            color: var(--muted-text);
             font-size: 14px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .shortcuts-container {
+        .section-wrap {
+            width: 100%;
+            max-width: 980px;
+            padding: 0 15px;
+        }
+
+        .section-title {
+            margin: 26px 0 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--muted-text);
+            font-weight: 700;
+        }
+
+        .shortcuts-container, .most-visited-container {
             display: flex;
             flex-wrap: wrap;
             gap: 25px;
-            margin-top: 60px;
-            max-width: 900px;
             justify-content: center;
-            padding: 0 15px;
-            box-sizing: border-box;
         }
+
+        .shortcuts-container { margin-top: 18px; }
+        .most-visited-container { margin-top: 5px; }
 
         .shortcut {
             display: flex;
@@ -249,9 +325,7 @@
             transition: background 0.2s;
         }
 
-        .shortcut:hover {
-            background-color: rgba(255, 255, 255, 0.05);
-        }
+        .shortcut:hover { background-color: var(--panel-soft); }
 
         .shortcut-icon {
             width: 56px;
@@ -285,7 +359,7 @@
             text-align: center;
             word-wrap: break-word;
             width: 100%;
-            opacity: 0.9;
+            opacity: 0.93;
             line-height: 1.3;
         }
 
@@ -299,7 +373,7 @@
             position: absolute;
             top: 5px;
             right: 10px;
-            background: #e74c3c;
+            background: var(--danger);
             color: white;
             border: none;
             border-radius: 50%;
@@ -313,9 +387,7 @@
             z-index: 2;
         }
 
-        .shortcut:hover .delete-btn {
-            display: block;
-        }
+        .shortcut:hover .delete-btn { display: block; }
 
         .modal-overlay {
             position: fixed;
@@ -327,12 +399,9 @@
             align-items: center;
             z-index: 30;
             padding: 15px;
-            box-sizing: border-box;
         }
 
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
 
         .modal {
             background: var(--modal-bg);
@@ -340,7 +409,7 @@
             border-radius: 16px;
             border: 1px solid var(--border-color);
             width: 100%;
-            max-width: 360px;
+            max-width: 420px;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -353,7 +422,7 @@
             font-size: 20px;
         }
 
-        .modal input {
+        .modal input, .modal select, .modal textarea {
             padding: 12px 15px;
             background: rgba(0,0,0,0.2);
             border: 1px solid var(--border-color);
@@ -363,7 +432,7 @@
             font-size: 14px;
         }
 
-        .modal input:focus {
+        .modal input:focus, .modal select:focus, .modal textarea:focus {
             border-color: rgba(255,255,255,0.6);
         }
 
@@ -372,31 +441,30 @@
             justify-content: flex-end;
             gap: 10px;
             margin-top: 8px;
+            flex-wrap: wrap;
         }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #1a2522;
+            border: none;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
 
         .modal-buttons button {
             padding: 10px 16px;
-            border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
             transition: background 0.2s;
         }
-
-        #cancelBtn, #folderCancelBtn {
-            background: transparent;
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-        }
-
-        #cancelBtn:hover, #folderCancelBtn:hover { background: rgba(255,255,255,0.1); }
-
-        #saveBtn, #folderSaveBtn {
-            background: #83c6b2;
-            color: #1a2522;
-        }
-
-        #saveBtn:hover, #folderSaveBtn:hover { background: #95d4c2; }
 
         .icon-svg {
             width: 22px;
@@ -412,8 +480,8 @@
             border-radius: 16px;
             border: 1px solid var(--border-color);
             width: 100%;
-            max-width: 620px;
-            max-height: 85vh;
+            max-width: 700px;
+            max-height: 88vh;
             overflow-y: auto;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
@@ -427,10 +495,7 @@
             flex-wrap: wrap;
         }
 
-        .folder-header h3 {
-            margin: 0;
-            font-size: 22px;
-        }
+        .folder-header h3 { margin: 0; font-size: 22px; }
 
         .folder-close-btn {
             background: transparent;
@@ -448,9 +513,9 @@
             flex-wrap: wrap;
         }
 
-        .folder-controls input {
+        .folder-controls input, .folder-controls select {
             flex: 1;
-            min-width: 190px;
+            min-width: 170px;
             padding: 10px 12px;
             background: rgba(0,0,0,0.2);
             border: 1px solid var(--border-color);
@@ -466,13 +531,11 @@
             border-radius: 8px;
             cursor: pointer;
             font-weight: 700;
-            background: #83c6b2;
+            background: var(--accent);
             color: #1a2522;
         }
 
-        .folder-controls button:hover {
-            background: #95d4c2;
-        }
+        .folder-controls button:hover { background: var(--accent-hover); }
 
         .folder-items {
             display: grid;
@@ -489,11 +552,10 @@
             padding: 12px 8px;
             text-align: center;
             transition: background 0.2s;
+            user-select: none;
         }
 
-        .folder-item-card:hover {
-            background: rgba(255,255,255,0.06);
-        }
+        .folder-item-card:hover { background: rgba(255,255,255,0.06); }
 
         .folder-item-icon-wrap {
             width: 48px;
@@ -510,11 +572,7 @@
             cursor: pointer;
         }
 
-        .folder-item-icon {
-            width: 24px;
-            height: 24px;
-            object-fit: contain;
-        }
+        .folder-item-icon { width: 24px; height: 24px; object-fit: contain; }
 
         .folder-item-name {
             font-size: 13px;
@@ -533,14 +591,12 @@
             cursor: pointer;
             font-size: 11px;
             font-weight: 700;
-            background: #e74c3c;
+            background: var(--danger);
             color: #fff;
             display: none;
         }
 
-        .folder-item-card:hover .folder-item-delete {
-            display: block;
-        }
+        .folder-item-card:hover .folder-item-delete { display: block; }
 
         .empty-folder-text {
             opacity: 0.7;
@@ -549,108 +605,216 @@
             font-size: 14px;
         }
 
-        /* Drag & drop */
-        .shortcut[draggable="true"] {
-            user-select: none;
-        }
-
-        .shortcut.dragging {
-            opacity: 0.45;
-            transform: scale(0.98);
-        }
-
-        .shortcut.drop-target {
+        .shortcut[draggable="true"], .folder-item-card[draggable="true"] { user-select: none; }
+        .shortcut.dragging, .folder-item-card.dragging { opacity: 0.45; transform: scale(0.98); }
+        .shortcut.drop-target, .folder-item-card.drop-target {
             background-color: rgba(131, 198, 178, 0.22) !important;
             outline: 1px dashed rgba(149, 212, 194, 0.85);
         }
 
+        .settings-modal {
+            background: var(--modal-bg);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 760px;
+            max-height: 88vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .settings-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .settings-head h3 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            border: 1px solid var(--border-color);
+            background: var(--search-bg);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background: var(--search-hover);
+            outline: 1px solid rgba(255,255,255,0.35);
+        }
+
+        .tab-content {
+            overflow-y: auto;
+            padding-right: 2px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .tab-content.active { display: flex; }
+
+        .settings-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.12);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .settings-row label { font-weight: 600; }
+        .settings-row small { color: var(--muted-text); display: block; margin-top: 2px; }
+
+        .settings-row select, .settings-row input[type="checkbox"] {
+            transform: translateY(0);
+        }
+
+        .json-area {
+            min-height: 160px;
+            width: 100%;
+            resize: vertical;
+        }
+
+        .muted {
+            color: var(--muted-text);
+            font-size: 13px;
+        }
+
         @media (max-width: 650px) {
-            .logo-box { font-size: 30px; padding: 18px 34px; margin-bottom: 40px; }
-            .shortcuts-container { gap: 16px; }
+            .logo-box { font-size: 30px; padding: 18px 34px; margin-bottom: 14px; }
+            .clock-time { font-size: 30px; }
+            .shortcuts-container, .most-visited-container { gap: 16px; }
             .shortcut { width: 90px; }
         }
     </style>
 </head>
-<body>
+<body data-theme="dark">
+
+    <div class="top-bar">
+        <button class="settings-btn" id="openSettingsBtn">⚙ Nastavení</button>
+    </div>
 
     <a href="https://josef-ino.github.io/newtab" class="logo-box">PNewTab</a>
+
+    <div class="datetime-wrap">
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-date" id="clockDate">načítání data...</div>
+    </div>
 
     <div class="search-container">
         <button class="engine-btn" id="engineBtn">
             <div id="currentEngineIcon" style="display:flex;align-items:center;"></div>
             <svg class="chevron-icon" viewBox="0 0 16 16">
-                <path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>
+                <path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
             </svg>
         </button>
 
         <div class="engine-menu" id="engineMenu">
             <div data-engine="google">
                 <svg class="icon-svg" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg> Google
             </div>
             <div data-engine="duckduckgo">
-                <img src="https://duckduckgo.com/assets/icons/meta/DDG-icon_256x256.png" class="icon-svg" alt="DuckDuckGo"> DuckDuckGo
+                <img src="https://duckduckgo.com/assets/icons/meta/DDG-icon_256x256.png" class="icon-svg" alt="DuckDuckGo" /> DuckDuckGo
             </div>
             <div data-engine="github">
                 <svg class="icon-svg" viewBox="0 0 16 16" fill="#ffffff">
-                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.20-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.20-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
                 </svg> GitHub
             </div>
         </div>
 
         <div class="input-wrapper">
-            <input type="text" id="searchInput" class="search-input" placeholder="Zadejte hledaný výraz nebo URL." autocomplete="off" autofocus>
+            <input type="text" id="searchInput" class="search-input" placeholder="Zadejte hledaný výraz nebo URL." autocomplete="off" autofocus />
             <div class="suggestions-box" id="suggestionsBox"></div>
         </div>
     </div>
 
-    <div class="shortcuts-container" id="shortcutsContainer">
-        <div class="shortcut" id="addShortcutBtn">
-            <div class="shortcut-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
-                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-                </svg>
-            </div>
-            <div class="shortcut-title">Přidat zástupce</div>
-        </div>
+    <div class="section-wrap" id="mostVisitedSection" style="display:none;">
+        <div class="section-title">Nejčastěji navštěvované</div>
+        <div class="most-visited-container" id="mostVisitedContainer"></div>
+    </div>
 
-        <div class="shortcut" id="addFolderBtn">
-            <div class="shortcut-icon">
-                <svg width="25" height="25" viewBox="0 0 24 24" fill="white">
-                    <path d="M10 4l2 2h8a2 2 0 0 1 2 2v1H2V6a2 2 0 0 1 2-2h6zm12 7v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7h20z"/>
-                </svg>
+    <div class="section-wrap">
+        <div class="shortcuts-container" id="shortcutsContainer">
+            <div class="shortcut" id="addShortcutBtn">
+                <div class="shortcut-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                    </svg>
+                </div>
+                <div class="shortcut-title">Přidat zástupce</div>
             </div>
-            <div class="shortcut-title">Přidat složku</div>
+
+            <div class="shortcut" id="addFolderBtn">
+                <div class="shortcut-icon">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="white">
+                        <path d="M10 4l2 2h8a2 2 0 0 1 2 2v1H2V6a2 2 0 0 1 2-2h6zm12 7v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7h20z" />
+                    </svg>
+                </div>
+                <div class="shortcut-title">Přidat složku</div>
+            </div>
         </div>
     </div>
 
+    <!-- Shortcut modal -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <h3>Nový zástupce</h3>
-            <input type="text" id="shortcutName" placeholder="Název (např. YouTube)">
-            <input type="text" id="shortcutUrl" placeholder="URL (např. youtube.com)">
+            <input type="text" id="shortcutName" placeholder="Název (např. YouTube)" />
+            <input type="text" id="shortcutUrl" placeholder="URL (např. youtube.com)" />
+            <select id="shortcutIconMode">
+                <option value="default">Ikona: Výchozí z nastavení</option>
+                <option value="favicon">Ikona: Favicon stránky</option>
+                <option value="custom">Ikona: Vlastní (emoji)</option>
+                <option value="initial">Ikona: Písmeno</option>
+            </select>
+            <input type="text" id="shortcutCustomIcon" placeholder="Vlastní ikona (emoji, např. 🚀)" maxlength="2" />
             <div class="modal-buttons">
-                <button id="cancelBtn">Zrušit</button>
-                <button id="saveBtn">Uložit</button>
+                <button id="cancelBtn" class="btn-ghost">Zrušit</button>
+                <button id="saveBtn" class="btn-primary">Uložit</button>
             </div>
         </div>
     </div>
 
+    <!-- Folder create modal -->
     <div class="modal-overlay" id="folderCreateOverlay">
         <div class="modal">
             <h3>Nová složka</h3>
-            <input type="text" id="folderNameInput" placeholder="Název složky (např. Práce)">
+            <input type="text" id="folderNameInput" placeholder="Název složky (např. Práce)" />
             <div class="modal-buttons">
-                <button id="folderCancelBtn">Zrušit</button>
-                <button id="folderSaveBtn">Uložit</button>
+                <button id="folderCancelBtn" class="btn-ghost">Zrušit</button>
+                <button id="folderSaveBtn" class="btn-primary">Uložit</button>
             </div>
         </div>
     </div>
 
+    <!-- Folder modal -->
     <div class="modal-overlay" id="folderOverlay">
         <div class="folder-modal">
             <div class="folder-header">
@@ -659,8 +823,15 @@
             </div>
 
             <div class="folder-controls">
-                <input type="text" id="folderItemName" placeholder="Název zástupce">
-                <input type="text" id="folderItemUrl" placeholder="URL (např. github.com)">
+                <input type="text" id="folderItemName" placeholder="Název zástupce" />
+                <input type="text" id="folderItemUrl" placeholder="URL (např. github.com)" />
+                <select id="folderItemIconMode">
+                    <option value="default">Ikona: Výchozí</option>
+                    <option value="favicon">Favicon</option>
+                    <option value="custom">Vlastní emoji</option>
+                    <option value="initial">Písmeno</option>
+                </select>
+                <input type="text" id="folderItemCustomIcon" placeholder="Emoji (např. ⭐)" maxlength="2" />
                 <button id="folderAddItemBtn">Přidat</button>
             </div>
 
@@ -669,45 +840,297 @@
         </div>
     </div>
 
+    <!-- Settings modal -->
+    <div class="modal-overlay" id="settingsOverlay">
+        <div class="settings-modal">
+            <div class="settings-head">
+                <h3>Nastavení</h3>
+                <button class="folder-close-btn" id="closeSettingsBtn">Zavřít</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="generalTab">Obecné</button>
+                <button class="tab-btn" data-tab="appearanceTab">Vzhled</button>
+                <button class="tab-btn" data-tab="dataTab">Data (Import/Export)</button>
+            </div>
+
+            <div class="tab-content active" id="generalTab">
+                <div class="settings-row">
+                    <div>
+                        <label for="showMostVisitedToggle">Zobrazovat sekci „Nejčastěji navštěvované“</label>
+                        <small>Top zástupci podle počtu otevření.</small>
+                    </div>
+                    <input type="checkbox" id="showMostVisitedToggle" />
+                </div>
+
+                <div class="settings-row">
+                    <div>
+                        <label for="keyboardSuggestToggle">Klávesová navigace v našeptávání</label>
+                        <small>Šipky nahoru/dolů + Enter + Escape.</small>
+                    </div>
+                    <input type="checkbox" id="keyboardSuggestToggle" />
+                </div>
+            </div>
+
+            <div class="tab-content" id="appearanceTab">
+                <div class="settings-row">
+                    <div>
+                        <label for="themeSelect">Téma</label>
+                        <small>Dark / Amoled / Light</small>
+                    </div>
+                    <select id="themeSelect">
+                        <option value="dark">Dark</option>
+                        <option value="amoled">Amoled</option>
+                        <option value="light">Light</option>
+                    </select>
+                </div>
+
+                <div class="settings-row">
+                    <div>
+                        <label for="defaultIconModeSelect">Výchozí typ ikon</label>
+                        <small>Použije se u nových zástupců s režimem „default“.</small>
+                    </div>
+                    <select id="defaultIconModeSelect">
+                        <option value="favicon">Favicon</option>
+                        <option value="initial">Písmeno</option>
+                        <option value="custom">Vlastní emoji</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tab-content" id="dataTab">
+                <div class="settings-row" style="align-items:flex-start; flex-direction:column;">
+                    <label>Export dat</label>
+                    <small>Stáhne se JSON s kompletní konfigurací, zástupci i statistikami návštěv.</small>
+                    <button id="exportJsonBtn" class="btn-primary" style="padding:10px 14px;border-radius:8px;border:none;cursor:pointer;">Exportovat JSON</button>
+                </div>
+
+                <div class="settings-row" style="align-items:flex-start; flex-direction:column;">
+                    <label>Import dat</label>
+                    <small>Vyber soubor JSON. Můžeš přepsat nebo sloučit data.</small>
+                    <input type="file" id="importJsonFile" accept="application/json" />
+                    <div class="modal-buttons" style="width:100%;justify-content:flex-start;">
+                        <button id="importReplaceBtn" class="btn-primary">Import – přepsat</button>
+                        <button id="importMergeBtn" class="btn-ghost">Import – sloučit</button>
+                    </div>
+                    <textarea id="importPreview" class="json-area" placeholder="Náhled importovaného JSON..." readonly></textarea>
+                </div>
+
+                <div class="muted">Doporučení: před importem vždy udělej export jako zálohu.</div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        let shortcuts = JSON.parse(localStorage.getItem('myShortcuts')) || [];
+        // ---------- STORAGE KEYS ----------
+        const STORAGE_SHORTCUTS = 'myShortcuts';
+        const STORAGE_SETTINGS = 'myShortcutsSettings';
+        const STORAGE_USAGE = 'myUsageStats';
+
+        // ---------- DEFAULT SETTINGS ----------
+        const defaultSettings = {
+            theme: 'dark',
+            showMostVisited: true,
+            defaultIconMode: 'favicon', // favicon | initial | custom
+            keyboardSuggestNav: true
+        };
+
+        let settings = loadSettings();
+        let shortcuts = loadShortcuts();
+        let usageStats = loadUsage();
 
         shortcuts = shortcuts.map(item => {
-            if (!item.type) return { type: 'shortcut', name: item.name, url: item.url };
-            if (item.type === 'folder' && !Array.isArray(item.items)) item.items = [];
-            return item;
+            if (!item.type) {
+                return {
+                    type: 'shortcut',
+                    name: item.name || 'Bez názvu',
+                    url: normalizeUrl(item.url || ''),
+                    iconMode: 'default',
+                    customIcon: '',
+                    visitCount: 0
+                };
+            }
+
+            if (item.type === 'folder') {
+                if (!Array.isArray(item.items)) item.items = [];
+                item.items = item.items.map(sub => ({
+                    type: 'shortcut',
+                    name: sub.name || 'Bez názvu',
+                    url: normalizeUrl(sub.url || ''),
+                    iconMode: sub.iconMode || 'default',
+                    customIcon: sub.customIcon || '',
+                    visitCount: Number(sub.visitCount || 0)
+                }));
+                return item;
+            }
+
+            return {
+                ...item,
+                iconMode: item.iconMode || 'default',
+                customIcon: item.customIcon || '',
+                visitCount: Number(item.visitCount || 0)
+            };
         });
-        localStorage.setItem('myShortcuts', JSON.stringify(shortcuts));
+
+        saveAll();
 
         let currentFolderIndex = null;
         let draggedShortcutIndex = null;
+        let draggedFolderItemIndex = null;
+        let currentSuggestions = [];
+        let selectedSuggestionIndex = -1;
+
+        // ---------- HELPERS ----------
+        function loadSettings() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_SETTINGS));
+                return { ...defaultSettings, ...(raw || {}) };
+            } catch (e) {
+                return { ...defaultSettings };
+            }
+        }
+
+        function loadShortcuts() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_SHORTCUTS));
+                return Array.isArray(raw) ? raw : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function loadUsage() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STORAGE_USAGE));
+                return raw && typeof raw === 'object' ? raw : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveAll() {
+            localStorage.setItem(STORAGE_SHORTCUTS, JSON.stringify(shortcuts));
+            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+            localStorage.setItem(STORAGE_USAGE, JSON.stringify(usageStats));
+        }
 
         function saveShortcuts() {
-            localStorage.setItem('myShortcuts', JSON.stringify(shortcuts));
+            localStorage.setItem(STORAGE_SHORTCUTS, JSON.stringify(shortcuts));
+        }
+
+        function saveSettings() {
+            localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
+        }
+
+        function saveUsage() {
+            localStorage.setItem(STORAGE_USAGE, JSON.stringify(usageStats));
         }
 
         function getDomainFromUrl(url) {
             try {
                 return new URL(url).hostname;
             } catch (e) {
-                return url.replace(/^https?:\/\//, '').split('/')[0];
+                return (url || '').replace(/^https?:\/\//, '').split('/')[0];
             }
         }
 
         function isUrl(string) {
-            if (string.includes(' ')) return false;
+            if (!string || string.includes(' ')) return false;
             const urlPattern = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/i;
             return urlPattern.test(string);
         }
 
         function normalizeUrl(url) {
-            let finalUrl = url.trim();
+            let finalUrl = (url || '').trim();
+            if (!finalUrl) return '';
             if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
                 finalUrl = 'https://' + finalUrl;
             }
             return finalUrl;
         }
 
+        function escapeHtml(str = '') {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getShortcutKey(url) {
+            return `u:${normalizeUrl(url).toLowerCase()}`;
+        }
+
+        function incrementVisit(url) {
+            const key = getShortcutKey(url);
+            if (!usageStats[key]) usageStats[key] = { visitCount: 0, lastVisited: null };
+            usageStats[key].visitCount += 1;
+            usageStats[key].lastVisited = new Date().toISOString();
+            saveUsage();
+        }
+
+        function openShortcut(url) {
+            incrementVisit(url);
+            renderMostVisited();
+            window.location.href = url;
+        }
+
+        function getResolvedIconMode(item) {
+            const mode = item.iconMode || 'default';
+            if (mode === 'default') return settings.defaultIconMode;
+            return mode;
+        }
+
+        function getIconHtml(item, sizeClass = 'shortcut-img') {
+            const mode = getResolvedIconMode(item);
+            const firstLetter = escapeHtml((item.name || '?').charAt(0).toUpperCase());
+
+            if (mode === 'custom') {
+                const emoji = (item.customIcon || '').trim();
+                if (emoji) {
+                    return `<span style="font-size:24px;line-height:1;">${escapeHtml(emoji)}</span>`;
+                }
+                return `<span style="font-weight:bold;font-size:26px;">${firstLetter}</span>`;
+            }
+
+            if (mode === 'initial') {
+                return `<span style="font-weight:bold;font-size:26px;">${firstLetter}</span>`;
+            }
+
+            // favicon
+            const domain = getDomainFromUrl(item.url);
+            const favUrl = `https://s2.googleusercontent.com/s2/favicons?domain=${domain}&sz=64`;
+            return `<img src="${favUrl}" class="${sizeClass}" alt="${escapeHtml(item.name)}" onerror="this.outerHTML='<span style=\\'font-weight:bold; font-size:26px;\\'>${firstLetter}</span>'">`;
+        }
+
+        // ---------- CLOCK ----------
+        const clockTime = document.getElementById('clockTime');
+        const clockDate = document.getElementById('clockDate');
+
+        function updateClock() {
+            const now = new Date();
+            const timeText = now.toLocaleTimeString('cs-CZ', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            const dateText = now.toLocaleDateString('cs-CZ', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            clockTime.textContent = timeText;
+            clockDate.textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1);
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ---------- ENGINE + SEARCH ----------
         const searchInput = document.getElementById('searchInput');
         const engineBtn = document.getElementById('engineBtn');
         const engineMenu = document.getElementById('engineMenu');
@@ -743,6 +1166,8 @@
         function closeSuggestions() {
             suggestionsBox.style.display = 'none';
             searchInput.classList.remove('has-suggestions');
+            currentSuggestions = [];
+            selectedSuggestionIndex = -1;
         }
 
         function getAllShortcutItems() {
@@ -758,43 +1183,80 @@
             return result;
         }
 
-        searchInput.addEventListener('input', function () {
-            const val = this.value.trim().toLowerCase();
+        function renderSuggestions(list) {
             suggestionsBox.innerHTML = '';
+            if (!list.length) {
+                closeSuggestions();
+                return;
+            }
 
+            list.forEach((s, idx) => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                if (idx === selectedSuggestionIndex) div.classList.add('active');
+
+                const domain = getDomainFromUrl(s.url);
+                const favUrl = `https://s2.googleusercontent.com/s2/favicons?domain=${domain}&sz=64`;
+
+                div.innerHTML = `
+                    <img src="${favUrl}" class="suggestion-icon" alt="" onerror="this.style.display='none'">
+                    <span class="suggestion-name">${escapeHtml(s.name)}</span>
+                    <span class="suggestion-url">- ${escapeHtml(s.url.replace(/^https?:\/\//, ''))}</span>
+                `;
+                div.addEventListener('click', () => openShortcut(s.url));
+                suggestionsBox.appendChild(div);
+            });
+
+            suggestionsBox.style.display = 'flex';
+            searchInput.classList.add('has-suggestions');
+        }
+
+        function refreshSuggestionsFromInput() {
+            const val = searchInput.value.trim().toLowerCase();
             if (!val) {
                 closeSuggestions();
                 return;
             }
 
-            const matched = getAllShortcutItems().filter(s => s.name.toLowerCase().includes(val));
+            currentSuggestions = getAllShortcutItems().filter(s => s.name.toLowerCase().includes(val));
+            selectedSuggestionIndex = -1;
+            renderSuggestions(currentSuggestions);
+        }
 
-            if (matched.length) {
-                matched.forEach(s => {
-                    const div = document.createElement('div');
-                    div.className = 'suggestion-item';
+        searchInput.addEventListener('input', refreshSuggestionsFromInput);
 
-                    const domain = getDomainFromUrl(s.url);
-                    const favUrl = `https://s2.googleusercontent.com/s2/favicons?domain=${domain}&sz=64`;
+        searchInput.addEventListener('keydown', function(e) {
+            const hasNav = settings.keyboardSuggestNav;
+            const hasSuggestions = currentSuggestions.length > 0 && suggestionsBox.style.display !== 'none';
 
-                    div.innerHTML = `
-                        <img src="${favUrl}" class="suggestion-icon" alt="" onerror="this.style.display='none'">
-                        <span class="suggestion-name">${s.name}</span>
-                        <span class="suggestion-url">- ${s.url.replace(/^https?:\/\//, '')}</span>
-                    `;
-                    div.addEventListener('click', () => { window.location.href = s.url; });
-                    suggestionsBox.appendChild(div);
-                });
-                suggestionsBox.style.display = 'flex';
-                searchInput.classList.add('has-suggestions');
-            } else {
-                closeSuggestions();
+            if (hasNav && hasSuggestions && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+
+                if (e.key === 'ArrowDown') {
+                    selectedSuggestionIndex = (selectedSuggestionIndex + 1) % currentSuggestions.length;
+                } else {
+                    selectedSuggestionIndex = selectedSuggestionIndex <= 0
+                        ? currentSuggestions.length - 1
+                        : selectedSuggestionIndex - 1;
+                }
+                renderSuggestions(currentSuggestions);
+                return;
             }
-        });
 
-        searchInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Escape') {
+                closeSuggestions();
+                return;
+            }
+
             if (e.key === 'Enter' && this.value.trim() !== '') {
                 const query = this.value.trim();
+
+                if (hasNav && hasSuggestions && selectedSuggestionIndex >= 0 && selectedSuggestionIndex < currentSuggestions.length) {
+                    e.preventDefault();
+                    openShortcut(currentSuggestions[selectedSuggestionIndex].url);
+                    return;
+                }
+
                 if (isUrl(query)) {
                     window.location.href = query.includes('://') ? query : `https://${query}`;
                 } else {
@@ -813,6 +1275,7 @@
             }
         });
 
+        // ---------- SHORTCUTS UI ----------
         const shortcutsContainer = document.getElementById('shortcutsContainer');
         const addShortcutBtn = document.getElementById('addShortcutBtn');
         const addFolderBtn = document.getElementById('addFolderBtn');
@@ -822,6 +1285,8 @@
         const saveBtn = document.getElementById('saveBtn');
         const nameInput = document.getElementById('shortcutName');
         const urlInput = document.getElementById('shortcutUrl');
+        const shortcutIconMode = document.getElementById('shortcutIconMode');
+        const shortcutCustomIcon = document.getElementById('shortcutCustomIcon');
 
         const folderCreateOverlay = document.getElementById('folderCreateOverlay');
         const folderNameInput = document.getElementById('folderNameInput');
@@ -833,9 +1298,14 @@
         const folderCloseBtn = document.getElementById('folderCloseBtn');
         const folderItemName = document.getElementById('folderItemName');
         const folderItemUrl = document.getElementById('folderItemUrl');
+        const folderItemIconMode = document.getElementById('folderItemIconMode');
+        const folderItemCustomIcon = document.getElementById('folderItemCustomIcon');
         const folderAddItemBtn = document.getElementById('folderAddItemBtn');
         const folderItemsContainer = document.getElementById('folderItemsContainer');
         const folderEmptyText = document.getElementById('folderEmptyText');
+
+        const mostVisitedSection = document.getElementById('mostVisitedSection');
+        const mostVisitedContainer = document.getElementById('mostVisitedContainer');
 
         function renderShortcuts() {
             document.querySelectorAll('.added-shortcut').forEach(el => el.remove());
@@ -861,25 +1331,23 @@
                 }
 
                 if (item.type === 'shortcut') {
-                    const domain = getDomainFromUrl(item.url);
-                    const favUrl = `https://s2.googleusercontent.com/s2/favicons?domain=${domain}&sz=64`;
-
                     div.innerHTML = `
                         <div class="shortcut-icon" data-action="open-shortcut">
-                            <img src="${favUrl}" class="shortcut-img" alt="${item.name}" onerror="this.outerHTML='<span style=\\'font-weight:bold; font-size:26px;\\'>${item.name.charAt(0).toUpperCase()}</span>'">
+                            ${getIconHtml(item, 'shortcut-img')}
                         </div>
-                        <div class="shortcut-title">${item.name}</div>
+                        <div class="shortcut-title">${escapeHtml(item.name)}</div>
                         <button class="delete-btn" data-action="delete-shortcut" title="Smazat">✕</button>
                     `;
 
                     div.querySelector('[data-action="open-shortcut"]').addEventListener('click', () => {
-                        window.location.href = item.url;
+                        openShortcut(item.url);
                     });
 
                     div.querySelector('[data-action="delete-shortcut"]').addEventListener('click', () => {
                         shortcuts.splice(index, 1);
                         saveShortcuts();
                         renderShortcuts();
+                        renderMostVisited();
                     });
 
                 } else if (item.type === 'folder') {
@@ -889,11 +1357,12 @@
                                 <path d="M10 4l2 2h8a2 2 0 0 1 2 2v1H2V6a2 2 0 0 1 2-2h6zm12 7v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7h20z"/>
                             </svg>
                         </div>
-                        <div class="shortcut-title">${item.name}</div>
+                        <div class="shortcut-title">${escapeHtml(item.name)}</div>
                         <div class="shortcut-subtitle">${item.items.length} položek</div>
                         <button class="delete-btn" data-action="delete-folder" title="Smazat složku">✕</button>
                     `;
 
+                    // drop shortcut into folder
                     div.addEventListener('dragover', (e) => {
                         if (draggedShortcutIndex === null) return;
                         e.preventDefault();
@@ -919,16 +1388,12 @@
 
                         const movedItem = shortcuts[sourceIndex];
                         shortcuts[targetFolderIndex].items.push(movedItem);
-
                         shortcuts.splice(sourceIndex, 1);
 
                         saveShortcuts();
                         renderShortcuts();
 
-                        if (currentFolderIndex === targetFolderIndex) {
-                            renderFolderItems();
-                        }
-
+                        if (currentFolderIndex === targetFolderIndex) renderFolderItems();
                         draggedShortcutIndex = null;
                     });
 
@@ -940,6 +1405,7 @@
                         shortcuts.splice(index, 1);
                         saveShortcuts();
                         renderShortcuts();
+                        renderMostVisited();
                     });
                 }
 
@@ -947,24 +1413,70 @@
             });
         }
 
+        function renderMostVisited() {
+            if (!settings.showMostVisited) {
+                mostVisitedSection.style.display = 'none';
+                return;
+            }
+
+            const all = getAllShortcutItems().map(item => {
+                const key = getShortcutKey(item.url);
+                const stat = usageStats[key] || { visitCount: 0, lastVisited: null };
+                return { ...item, visitCount: stat.visitCount || 0, lastVisited: stat.lastVisited || null };
+            }).filter(i => i.visitCount > 0);
+
+            all.sort((a, b) => {
+                if (b.visitCount !== a.visitCount) return b.visitCount - a.visitCount;
+                return (b.lastVisited || '').localeCompare(a.lastVisited || '');
+            });
+
+            const top = all.slice(0, 8);
+            mostVisitedContainer.innerHTML = '';
+
+            if (!top.length) {
+                mostVisitedSection.style.display = 'none';
+                return;
+            }
+
+            mostVisitedSection.style.display = 'block';
+
+            top.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'shortcut';
+                card.innerHTML = `
+                    <div class="shortcut-icon">${getIconHtml(item, 'shortcut-img')}</div>
+                    <div class="shortcut-title">${escapeHtml(item.name)}</div>
+                    <div class="shortcut-subtitle">${item.visitCount}× otevřeno</div>
+                `;
+                card.addEventListener('click', () => openShortcut(item.url));
+                mostVisitedContainer.appendChild(card);
+            });
+        }
+
         addShortcutBtn.addEventListener('click', () => {
             modalOverlay.classList.add('active');
             nameInput.value = '';
             urlInput.value = '';
+            shortcutIconMode.value = 'default';
+            shortcutCustomIcon.value = '';
             nameInput.focus();
         });
 
-        cancelBtn.addEventListener('click', () => {
-            modalOverlay.classList.remove('active');
-        });
+        cancelBtn.addEventListener('click', () => modalOverlay.classList.remove('active'));
 
         saveBtn.addEventListener('click', () => {
             const name = nameInput.value.trim();
             const urlRaw = urlInput.value.trim();
-
             if (!name || !urlRaw) return;
 
-            shortcuts.push({ type: 'shortcut', name, url: normalizeUrl(urlRaw) });
+            shortcuts.push({
+                type: 'shortcut',
+                name,
+                url: normalizeUrl(urlRaw),
+                iconMode: shortcutIconMode.value || 'default',
+                customIcon: shortcutCustomIcon.value.trim() || ''
+            });
+
             saveShortcuts();
             renderShortcuts();
             modalOverlay.classList.remove('active');
@@ -998,6 +1510,8 @@
             folderTitle.textContent = folder.name;
             folderItemName.value = '';
             folderItemUrl.value = '';
+            folderItemIconMode.value = 'default';
+            folderItemCustomIcon.value = '';
             renderFolderItems();
             folderOverlay.classList.add('active');
             folderItemName.focus();
@@ -1017,25 +1531,59 @@
             folderEmptyText.style.display = 'none';
 
             folder.items.forEach((item, idx) => {
-                const domain = getDomainFromUrl(item.url);
-                const favUrl = `https://s2.googleusercontent.com/s2/favicons?domain=${domain}&sz=64`;
-
                 const card = document.createElement('div');
                 card.className = 'folder-item-card';
+                card.setAttribute('draggable', 'true');
+
                 card.innerHTML = `
                     <button class="folder-item-delete" title="Smazat">✕</button>
-                    <div class="folder-item-icon-wrap">
-                        <img src="${favUrl}" class="folder-item-icon" alt="${item.name}" onerror="this.outerHTML='<span style=\\'font-weight:bold;font-size:18px;\\'>${item.name.charAt(0).toUpperCase()}</span>'">
-                    </div>
-                    <div class="folder-item-name">${item.name}</div>
+                    <div class="folder-item-icon-wrap">${getIconHtml(item, 'folder-item-icon')}</div>
+                    <div class="folder-item-name">${escapeHtml(item.name)}</div>
                 `;
 
-                card.querySelector('.folder-item-icon-wrap').addEventListener('click', () => {
-                    window.location.href = item.url;
-                });
+                card.querySelector('.folder-item-icon-wrap').addEventListener('click', () => openShortcut(item.url));
 
                 card.querySelector('.folder-item-delete').addEventListener('click', () => {
                     folder.items.splice(idx, 1);
+                    saveShortcuts();
+                    renderFolderItems();
+                    renderShortcuts();
+                    renderMostVisited();
+                });
+
+                // drag reorder inside folder
+                card.addEventListener('dragstart', (e) => {
+                    draggedFolderItemIndex = idx;
+                    card.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(idx));
+                });
+
+                card.addEventListener('dragend', () => {
+                    draggedFolderItemIndex = null;
+                    card.classList.remove('dragging');
+                    folderItemsContainer.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+                });
+
+                card.addEventListener('dragover', (e) => {
+                    if (draggedFolderItemIndex === null) return;
+                    e.preventDefault();
+                    card.classList.add('drop-target');
+                });
+
+                card.addEventListener('dragleave', () => card.classList.remove('drop-target'));
+
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    card.classList.remove('drop-target');
+                    const from = draggedFolderItemIndex;
+                    const to = idx;
+                    if (from === null || from === to) return;
+
+                    const moved = folder.items[from];
+                    folder.items.splice(from, 1);
+                    folder.items.splice(to, 0, moved);
+
                     saveShortcuts();
                     renderFolderItems();
                     renderShortcuts();
@@ -1056,14 +1604,19 @@
             folder.items.push({
                 type: 'shortcut',
                 name,
-                url: normalizeUrl(urlRaw)
+                url: normalizeUrl(urlRaw),
+                iconMode: folderItemIconMode.value || 'default',
+                customIcon: folderItemCustomIcon.value.trim() || ''
             });
 
             saveShortcuts();
             renderFolderItems();
             renderShortcuts();
+
             folderItemName.value = '';
             folderItemUrl.value = '';
+            folderItemIconMode.value = 'default';
+            folderItemCustomIcon.value = '';
             folderItemName.focus();
         });
 
@@ -1078,7 +1631,246 @@
             });
         });
 
+        // ---------- SETTINGS ----------
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+
+        const showMostVisitedToggle = document.getElementById('showMostVisitedToggle');
+        const keyboardSuggestToggle = document.getElementById('keyboardSuggestToggle');
+        const themeSelect = document.getElementById('themeSelect');
+        const defaultIconModeSelect = document.getElementById('defaultIconModeSelect');
+
+        const exportJsonBtn = document.getElementById('exportJsonBtn');
+        const importJsonFile = document.getElementById('importJsonFile');
+        const importReplaceBtn = document.getElementById('importReplaceBtn');
+        const importMergeBtn = document.getElementById('importMergeBtn');
+        const importPreview = document.getElementById('importPreview');
+
+        let parsedImportPayload = null;
+
+        function applyTheme() {
+            document.body.setAttribute('data-theme', settings.theme || 'dark');
+        }
+
+        function openSettings() {
+            showMostVisitedToggle.checked = !!settings.showMostVisited;
+            keyboardSuggestToggle.checked = !!settings.keyboardSuggestNav;
+            themeSelect.value = settings.theme || 'dark';
+            defaultIconModeSelect.value = settings.defaultIconMode || 'favicon';
+
+            settingsOverlay.classList.add('active');
+            switchTab('generalTab');
+        }
+
+        function closeSettings() {
+            settingsOverlay.classList.remove('active');
+            importPreview.value = '';
+            importJsonFile.value = '';
+            parsedImportPayload = null;
+        }
+
+        openSettingsBtn.addEventListener('click', openSettings);
+        closeSettingsBtn.addEventListener('click', closeSettings);
+
+        settingsOverlay.addEventListener('click', (e) => {
+            if (e.target === settingsOverlay) closeSettings();
+        });
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            document.querySelectorAll('.tab-content').forEach(tc => {
+                tc.classList.toggle('active', tc.id === tabId);
+            });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        showMostVisitedToggle.addEventListener('change', () => {
+            settings.showMostVisited = showMostVisitedToggle.checked;
+            saveSettings();
+            renderMostVisited();
+        });
+
+        keyboardSuggestToggle.addEventListener('change', () => {
+            settings.keyboardSuggestNav = keyboardSuggestToggle.checked;
+            saveSettings();
+        });
+
+        themeSelect.addEventListener('change', () => {
+            settings.theme = themeSelect.value;
+            saveSettings();
+            applyTheme();
+        });
+
+        defaultIconModeSelect.addEventListener('change', () => {
+            settings.defaultIconMode = defaultIconModeSelect.value;
+            saveSettings();
+            renderShortcuts();
+            renderFolderItems();
+            renderMostVisited();
+        });
+
+        function buildExportPayload() {
+            return {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                settings,
+                shortcuts,
+                usageStats
+            };
+        }
+
+        exportJsonBtn.addEventListener('click', () => {
+            const payload = buildExportPayload();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const fileName = `pnewtab-backup-${y}-${m}-${day}.json`;
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        importJsonFile.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            parsedImportPayload = null;
+            importPreview.value = '';
+
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                importPreview.value = text;
+
+                const parsed = JSON.parse(text);
+
+                if (!parsed || typeof parsed !== 'object') throw new Error('Neplatný JSON objekt.');
+                if (!Array.isArray(parsed.shortcuts)) throw new Error('JSON musí obsahovat pole "shortcuts".');
+
+                parsedImportPayload = parsed;
+            } catch (err) {
+                alert('Chyba při čtení JSON: ' + err.message);
+            }
+        });
+
+        function sanitizeImportedData(payload) {
+            const importedSettings = { ...defaultSettings, ...(payload.settings || {}) };
+            const importedShortcuts = Array.isArray(payload.shortcuts) ? payload.shortcuts : [];
+            const importedUsage = payload.usageStats && typeof payload.usageStats === 'object' ? payload.usageStats : {};
+
+            const cleanedShortcuts = importedShortcuts.map(item => {
+                if (item.type === 'folder') {
+                    const folderItems = Array.isArray(item.items) ? item.items : [];
+                    return {
+                        type: 'folder',
+                        name: item.name || 'Složka',
+                        items: folderItems.map(sub => ({
+                            type: 'shortcut',
+                            name: sub.name || 'Bez názvu',
+                            url: normalizeUrl(sub.url || ''),
+                            iconMode: sub.iconMode || 'default',
+                            customIcon: sub.customIcon || ''
+                        })).filter(s => !!s.url)
+                    };
+                }
+
+                return {
+                    type: 'shortcut',
+                    name: item.name || 'Bez názvu',
+                    url: normalizeUrl(item.url || ''),
+                    iconMode: item.iconMode || 'default',
+                    customIcon: item.customIcon || ''
+                };
+            }).filter(i => (i.type === 'folder') || (i.type === 'shortcut' && i.url));
+
+            return {
+                settings: importedSettings,
+                shortcuts: cleanedShortcuts,
+                usageStats: importedUsage
+            };
+        }
+
+        function mergeShortcuts(current, incoming) {
+            const result = [...current];
+
+            incoming.forEach(newItem => {
+                if (newItem.type === 'folder') {
+                    const existingFolder = result.find(i => i.type === 'folder' && i.name.toLowerCase() === newItem.name.toLowerCase());
+                    if (!existingFolder) {
+                        result.push(newItem);
+                    } else {
+                        newItem.items.forEach(sub => {
+                            const exists = existingFolder.items.some(es => es.url.toLowerCase() === sub.url.toLowerCase());
+                            if (!exists) existingFolder.items.push(sub);
+                        });
+                    }
+                } else {
+                    const exists = result.some(i => i.type === 'shortcut' && i.url.toLowerCase() === newItem.url.toLowerCase());
+                    if (!exists) result.push(newItem);
+                }
+            });
+
+            return result;
+        }
+
+        function runImport(mode) {
+            if (!parsedImportPayload) {
+                alert('Nejprve vyber platný JSON soubor.');
+                return;
+            }
+
+            const cleaned = sanitizeImportedData(parsedImportPayload);
+
+            if (mode === 'replace') {
+                settings = cleaned.settings;
+                shortcuts = cleaned.shortcuts;
+                usageStats = cleaned.usageStats;
+            } else {
+                // merge
+                settings = { ...settings, ...cleaned.settings };
+                shortcuts = mergeShortcuts(shortcuts, cleaned.shortcuts);
+                usageStats = { ...usageStats, ...cleaned.usageStats };
+            }
+
+            saveAll();
+            applyTheme();
+            renderShortcuts();
+            renderMostVisited();
+            closeSuggestions();
+
+            if (currentFolderIndex !== null) {
+                const folder = shortcuts[currentFolderIndex];
+                if (!folder || folder.type !== 'folder') {
+                    folderOverlay.classList.remove('active');
+                    currentFolderIndex = null;
+                } else {
+                    renderFolderItems();
+                }
+            }
+
+            alert(mode === 'replace' ? 'Import (přepsání) dokončen.' : 'Import (sloučení) dokončen.');
+            closeSettings();
+        }
+
+        importReplaceBtn.addEventListener('click', () => runImport('replace'));
+        importMergeBtn.addEventListener('click', () => runImport('merge'));
+
+        // ---------- INIT ----------
+        applyTheme();
         renderShortcuts();
+        renderMostVisited();
     </script>
 </body>
 </html>
