@@ -1648,12 +1648,38 @@
         const importPreview = document.getElementById('importPreview');
 
         let parsedImportPayload = null;
+        const SETTINGS_PATH_SEGMENT = 'nastaveni';
+
+        function normalizePathname(pathname) {
+            if (!pathname) return '/';
+            const trimmed = pathname.replace(/\/+$/, '');
+            return trimmed || '/';
+        }
+
+        function removeSettingsSuffix(pathname) {
+            const normalized = normalizePathname(pathname);
+            const suffix = `/${SETTINGS_PATH_SEGMENT}`;
+            if (normalized === suffix) return '/';
+            if (normalized.endsWith(suffix)) {
+                return normalizePathname(normalized.slice(0, -suffix.length));
+            }
+            return normalized;
+        }
+
+        const basePath = removeSettingsSuffix(window.location.pathname);
+        const settingsPath = normalizePathname(
+            basePath === '/' ? `/${SETTINGS_PATH_SEGMENT}` : `${basePath}/${SETTINGS_PATH_SEGMENT}`
+        );
+
+        function isSettingsRoute(pathname = window.location.pathname) {
+            return normalizePathname(pathname) === settingsPath;
+        }
 
         function applyTheme() {
             document.body.setAttribute('data-theme', settings.theme || 'dark');
         }
 
-        function openSettings() {
+        function openSettings(fromRoute = false) {
             showMostVisitedToggle.checked = !!settings.showMostVisited;
             keyboardSuggestToggle.checked = !!settings.keyboardSuggestNav;
             themeSelect.value = settings.theme || 'dark';
@@ -1661,13 +1687,26 @@
 
             settingsOverlay.classList.add('active');
             switchTab('generalTab');
+
+            if (!fromRoute && !isSettingsRoute()) {
+                history.pushState({ pnewtabView: 'settings' }, '', settingsPath);
+            }
         }
 
-        function closeSettings() {
+        function closeSettings(fromRoute = false) {
             settingsOverlay.classList.remove('active');
             importPreview.value = '';
             importJsonFile.value = '';
             parsedImportPayload = null;
+
+            if (fromRoute || !isSettingsRoute()) return;
+
+            if (history.state && history.state.pnewtabView === 'settings') {
+                history.back();
+                return;
+            }
+
+            history.replaceState(history.state, '', basePath);
         }
 
         openSettingsBtn.addEventListener('click', openSettings);
@@ -1675,6 +1714,14 @@
 
         settingsOverlay.addEventListener('click', (e) => {
             if (e.target === settingsOverlay) closeSettings();
+        });
+
+        window.addEventListener('popstate', () => {
+            if (isSettingsRoute()) {
+                openSettings(true);
+            } else {
+                closeSettings(true);
+            }
         });
 
         function switchTab(tabId) {
@@ -1871,6 +1918,7 @@
         applyTheme();
         renderShortcuts();
         renderMostVisited();
+        if (isSettingsRoute()) openSettings(true);
     </script>
 </body>
 </html>
