@@ -708,6 +708,7 @@
             .shortcut { width: 90px; }
         }
     </style>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body data-theme="dark">
 
@@ -870,6 +871,14 @@
                     </div>
                     <input type="checkbox" id="keyboardSuggestToggle" />
                 </div>
+
+                <div class="settings-row" style="align-items:flex-start; flex-direction:column;">
+                    <label>Ověření člověka (Cloudflare Turnstile)</label>
+                    <small>Před přidáním nebo importem dat nejdřív dokonči ověření.</small>
+                    <div id="turnstileWidget" style="margin-top:8px;"></div>
+                    <small id="turnstileStatus" style="margin-top:8px;color:var(--muted-text);">Čeká na ověření.</small>
+                    <button id="turnstileResetBtn" class="btn-ghost" style="margin-top:8px;">Obnovit ověření</button>
+                </div>
             </div>
 
             <div class="tab-content" id="appearanceTab">
@@ -926,6 +935,8 @@
         const STORAGE_SHORTCUTS = 'myShortcuts';
         const STORAGE_SETTINGS = 'myShortcutsSettings';
         const STORAGE_USAGE = 'myUsageStats';
+        const TURNSTILE_SITE_KEY = '0x4AAAAAAGved1KEFaKr3OvQ';
+        const TURNSTILE_VERIFY_ENDPOINT = '';
 
         // ---------- DEFAULT SETTINGS ----------
         const defaultSettings = {
@@ -1464,7 +1475,9 @@
 
         cancelBtn.addEventListener('click', () => modalOverlay.classList.remove('active'));
 
-        saveBtn.addEventListener('click', () => {
+        saveBtn.addEventListener('click', async () => {
+            if (!await ensureTurnstileVerified()) return;
+
             const name = nameInput.value.trim();
             const urlRaw = urlInput.value.trim();
             if (!name || !urlRaw) return;
@@ -1480,6 +1493,7 @@
             saveShortcuts();
             renderShortcuts();
             modalOverlay.classList.remove('active');
+            resetTurnstileWidget();
         });
 
         addFolderBtn.addEventListener('click', () => {
@@ -1492,7 +1506,9 @@
             folderCreateOverlay.classList.remove('active');
         });
 
-        folderSaveBtn.addEventListener('click', () => {
+        folderSaveBtn.addEventListener('click', async () => {
+            if (!await ensureTurnstileVerified()) return;
+
             const name = folderNameInput.value.trim();
             if (!name) return;
 
@@ -1500,6 +1516,7 @@
             saveShortcuts();
             renderShortcuts();
             folderCreateOverlay.classList.remove('active');
+            resetTurnstileWidget();
         });
 
         function openFolder(folderIndex) {
@@ -1593,7 +1610,9 @@
             });
         }
 
-        folderAddItemBtn.addEventListener('click', () => {
+        folderAddItemBtn.addEventListener('click', async () => {
+            if (!await ensureTurnstileVerified()) return;
+
             const name = folderItemName.value.trim();
             const urlRaw = folderItemUrl.value.trim();
             if (!name || !urlRaw) return;
@@ -1618,6 +1637,7 @@
             folderItemIconMode.value = 'default';
             folderItemCustomIcon.value = '';
             folderItemName.focus();
+            resetTurnstileWidget();
         });
 
         folderCloseBtn.addEventListener('click', () => {
@@ -1646,9 +1666,89 @@
         const importReplaceBtn = document.getElementById('importReplaceBtn');
         const importMergeBtn = document.getElementById('importMergeBtn');
         const importPreview = document.getElementById('importPreview');
+        const turnstileWidget = document.getElementById('turnstileWidget');
+        const turnstileStatus = document.getElementById('turnstileStatus');
+        const turnstileResetBtn = document.getElementById('turnstileResetBtn');
 
         let parsedImportPayload = null;
+        let turnstileToken = '';
+        let turnstileWidgetId = null;
         const SETTINGS_PATH_SEGMENT = 'settings';
+
+        function setTurnstileStatus(message) {
+            if (turnstileStatus) turnstileStatus.textContent = message;
+        }
+
+        function resetTurnstileWidget() {
+            turnstileToken = '';
+            if (window.turnstile && turnstileWidgetId !== null) {
+                window.turnstile.reset(turnstileWidgetId);
+            }
+            setTurnstileStatus('Čeká na ověření.');
+        }
+
+        function initTurnstileWidget() {
+            if (!turnstileWidget) return;
+            if (!TURNSTILE_SITE_KEY) {
+                setTurnstileStatus('Turnstile není nakonfigurovaný (chybí site key).');
+                return;
+            }
+            if (!window.turnstile) {
+                setTurnstileStatus('Načítám Turnstile…');
+                window.setTimeout(initTurnstileWidget, 300);
+                return;
+            }
+            if (turnstileWidgetId !== null) return;
+
+            turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
+                sitekey: TURNSTILE_SITE_KEY,
+                callback: (token) => {
+                    turnstileToken = token;
+                    setTurnstileStatus('Ověření hotové.');
+                },
+                'expired-callback': () => {
+                    turnstileToken = '';
+                    setTurnstileStatus('Ověření vypršelo. Potvrď se znovu.');
+                },
+                'error-callback': () => {
+                    turnstileToken = '';
+                    setTurnstileStatus('Ověření selhalo. Zkus to znovu.');
+                }
+            });
+        }
+
+        async function verifyTurnstileToken(token) {
+            if (!TURNSTILE_VERIFY_ENDPOINT) return true;
+
+            try {
+                const res = await fetch(TURNSTILE_VERIFY_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+                if (!res.ok) return false;
+                const data = await res.json();
+                return !!data.success;
+            } catch {
+                return false;
+            }
+        }
+
+        async function ensureTurnstileVerified() {
+            if (!TURNSTILE_SITE_KEY) return true;
+            if (!turnstileToken) {
+                alert('Nejdřív dokonči ověření Turnstile.');
+                return false;
+            }
+
+            const ok = await verifyTurnstileToken(turnstileToken);
+            if (!ok) {
+                alert('Ověření Turnstile se nepodařilo. Zkus to znovu.');
+                resetTurnstileWidget();
+                return false;
+            }
+            return true;
+        }
 
         function normalizePathname(pathname) {
             if (!pathname) return '/';
@@ -1687,6 +1787,7 @@
 
             settingsOverlay.classList.add('active');
             switchTab('generalTab');
+            initTurnstileWidget();
 
             if (!fromRoute && !isSettingsRoute()) {
                 history.pushState({ pnewtabView: 'settings' }, '', settingsPath);
@@ -1911,8 +2012,17 @@
             closeSettings();
         }
 
-        importReplaceBtn.addEventListener('click', () => runImport('replace'));
-        importMergeBtn.addEventListener('click', () => runImport('merge'));
+        importReplaceBtn.addEventListener('click', async () => {
+            if (!await ensureTurnstileVerified()) return;
+            runImport('replace');
+            resetTurnstileWidget();
+        });
+        importMergeBtn.addEventListener('click', async () => {
+            if (!await ensureTurnstileVerified()) return;
+            runImport('merge');
+            resetTurnstileWidget();
+        });
+        turnstileResetBtn.addEventListener('click', resetTurnstileWidget);
 
         // ---------- INIT ----------
         applyTheme();
