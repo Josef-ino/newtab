@@ -2,4 +2,4 @@
 Nová karta
 
 ## URL pro nastavení
-Nastavení lze otevřít přímo přes cestu `/nastaveni` (např. `/newtab/nastaveni` při provozu pod lomítkem).
+Nastavení lze otevřít přímo přes cestu `/settings` (např. `/settings` na subdoméně `newtab.bezpecnystroj.cz`).
